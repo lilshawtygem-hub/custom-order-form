@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom video order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-bg:#FBF6F3;
+    --blush-card:#FFFDFC;
+    --blush-rose:#E7C9C2;
+    --blush-pale:#F3E2DC;
+    --blush-accent:#C2685A;
+    --blush-accent-dark:#8C443A;
+    --blush-text:#4A2E2A;
+    --blush-text-soft:#8A6E68;
+    --blush-border:#E9D7D0;
+    --blush-error:#A32D2D;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--blush-bg);
+    font-family:'Inter',sans-serif;
+    color:var(--blush-text);
+    padding:32px 16px 64px;
+  }
+  .wrap{ max-width:600px; margin:0 auto; }
+  .intro{ text-align:center; margin-bottom:28px; }
+  .eyebrow{
+    font-family:'Fraunces',serif; font-style:italic; font-size:13px;
+    color:var(--blush-accent-dark); letter-spacing:0.04em; margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces',serif; font-weight:500; font-size:32px;
+    color:var(--blush-text); margin:0; line-height:1.15;
+  }
+  .flourish{ display:block; margin:10px auto 0; }
+  .sub{
+    font-size:14px; color:var(--blush-text-soft); margin:14px auto 0;
+    max-width:440px; line-height:1.6;
+  }
+  .card{
+    background:var(--blush-card); border:0.5px solid var(--blush-border);
+    border-radius:16px; padding:28px; display:flex; flex-direction:column; gap:24px;
+  }
+  .section-label{
+    font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--blush-accent-dark); font-weight:500; margin:0 0 10px;
+  }
+  .section{ border-top:0.5px solid var(--blush-border); padding-top:22px; }
+  .section:first-child{ border-top:none; padding-top:0; }
+  .tab-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .pill-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .pill-grid:last-child{ margin-bottom:0; }
+  button.tab, button.pill{
+    border:0.5px solid var(--blush-border); background:#fff; border-radius:8px;
+    padding:10px 10px; font-family:'Inter',sans-serif; font-size:13px;
+    color:var(--blush-text); cursor:pointer; text-align:left; transition:background .15s, border-color .15s;
+  }
+  button.tab.active, button.pill.active{ background:var(--blush-pale); border-color:var(--blush-accent); }
+  button.tab.active{ background:var(--blush-accent); color:#fff; }
+  button.pill:disabled{ opacity:0.4; cursor:not-allowed; }
+  .addon-list{ display:flex; flex-direction:column; gap:10px; }
+  .addon-row{ display:flex; align-items:center; justify-content:space-between; font-size:14px; cursor:pointer; }
+  .addon-row .left{ display:flex; align-items:center; gap:8px; }
+  .addon-row input[type=checkbox]{ width:16px; height:16px; accent-color:var(--blush-accent); }
+  .addon-price{ color:var(--blush-text-soft); font-size:13px; }
+  .total-row{
+    border-top:0.5px solid var(--blush-border); padding-top:18px;
+    display:flex; align-items:baseline; justify-content:space-between;
+  }
+  .total-label{ font-size:14px; color:var(--blush-text-soft); }
+  .total-amount{ font-family:'Fraunces',serif; font-weight:500; font-size:32px; color:var(--blush-accent-dark); }
+  .na-note{ font-size:12px; color:var(--blush-error); text-align:center; margin:-8px 0 0; display:none; }
+  label.field-label{ font-size:14px; color:var(--blush-text); display:block; margin-bottom:6px; }
+  .hint{ color:var(--blush-text-soft); font-weight:400; }
+  input[type=text], input[type=email], input[type=date], select, textarea{
+    width:100%; border:0.5px solid var(--blush-border); border-radius:8px;
+    padding:10px 12px; font-family:'Inter',sans-serif; font-size:14px;
+    color:var(--blush-text); background:#fff; box-sizing:border-box;
+  }
+  input[type=date], select{ height:40px; }
+  textarea{ resize:vertical; }
+  .field{ margin-bottom:14px; }
+  .field:last-child{ margin-bottom:0; }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  .rush-row{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+  .rush-row input[type=checkbox]{ width:16px; height:16px; accent-color:var(--blush-accent); }
+  .due-readout{
+    background:var(--blush-pale); border-radius:8px; padding:10px 14px;
+    font-size:13px; color:var(--blush-accent-dark); margin-top:10px;
+  }
+  button.submit{
+    background:var(--blush-accent); color:#fff; border:none; height:46px;
+    border-radius:8px; font-family:'Inter',sans-serif; font-size:14px;
+    font-weight:500; cursor:pointer; width:100%;
+  }
+  button.submit:disabled{ opacity:0.6; cursor:wait; }
+  .footnote{ font-size:12px; color:var(--blush-text-soft); text-align:center; margin-top:-6px; }
+  .status-msg{ font-size:13px; text-align:center; margin-top:6px; display:none; }
+  .status-msg.error{ color:var(--blush-error); }
+  .status-msg.success{ color:#3B6D11; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="intro">
+    <p class="eyebrow">just for you</p>
+    <h1>Request a custom</h1>
+    <svg class="flourish" width="120" height="14" viewBox="0 0 120 14" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 7 C 30 -3, 50 17, 60 7 S 90 -3, 118 7" fill="none" stroke="#C2685A" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <p class="sub">Tell me your fantasy. Build your order below and watch the price come together.</p>
+  </div>
+
+  <form id="order-form" class="card">
+
+    <div class="section">
+      <p class="section-label">Content type</p>
+      <div class="tab-grid" id="cat-tabs">
+        <button type="button" class="tab" data-cat="video">Video</button>
+        <button type="button" class="tab" data-cat="alacarte">Cock rates</button>
+        <button type="button" class="tab" data-cat="audio">Audio</button>
+      </div>
+    </div>
+
+    <div class="section" id="sub-options-section" style="display:none;">
+      <div id="sub-options"></div>
+    </div>
+
+    <div class="section" id="addon-section" style="display:none;">
+      <p class="section-label">Add-ons</p>
+      <div class="addon-list" id="addon-list"></div>
+    </div>
+
+    <div class="section" id="concept-section" style="display:none;">
+      <p class="section-label">The concept</p>
+      <div class="field">
+        <label class="field-label">What's the idea? <span class="hint">describe the scene, mood, or fantasy</span></label>
+        <textarea id="concept" rows="3" placeholder="e.g. a slow morning check-in, soft and a little teasing&hellip;"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">Anything specific to include? <span class="hint">names, phrases, outfit, props &mdash; optional</span></label>
+        <textarea id="specifics" rows="2" placeholder="optional&hellip;"></textarea>
+      </div>
+    </div>
+
+    <div class="section" id="delivery-section" style="display:none;">
+      <p class="section-label">Getting it to you</p>
+      <div class="field">
+        <label class="field-label">Where are you reaching me from?</label>
+        <select id="platform">
+          <option value="">choose one&hellip;</option>
+          <option value="OnlyFans">OnlyFans</option>
+          <option value="Patreon">Patreon</option>
+          <option value="Fansly">Fansly</option>
+          <option value="PornHub">PornHub</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Website">Website</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Your fansite username <span class="hint">so I can find your membership</span></label>
+        <input type="text" id="patreon-name" placeholder="your username">
+      </div>
+      <div class="field">
+        <label class="field-label">Email for delivery</label>
+        <input type="email" id="email" placeholder="you@example.com">
+      </div>
+      <div class="rush-row">
+        <input type="checkbox" id="rush">
+        <label for="rush" style="font-size:14px;">Rush delivery (additional charge, see add-ons above if listed)</label>
+      </div>
+      <div class="due-readout" id="due-readout"></div>
+    </div>
+
+    <div class="section" id="total-section" style="display:none;">
+      <div class="total-row">
+        <span class="total-label">Estimated total</span>
+        <span class="total-amount" id="total-out">$0</span>
+      </div>
+      <p class="na-note" id="na-note">that combination isn't offered &mdash; pick a different length</p>
+    </div>
+
+    <div class="section" id="submit-section" style="display:none;">
+      <button type="submit" class="submit" id="submit-btn">Send my request</button>
+      <p class="footnote">This is an estimate. You'll get a confirmed quote and timeline back before anything is charged.</p>
+      <p class="status-msg" id="status-msg"></p>
+    </div>
+
+  </form>
+</div>
+
+<script>
+var RELAY_URL = "https://customformbot.lilshawtygem.workers.dev/";
+
+var DATA = {
+  video: {
+    label:'video',
+    lengths:[
+      {key:'6-10', label:'6\u201310 min', soft:200, hard:350},
+      {key:'10-15', label:'10\u201315 min', soft:300, hard:500}
+    ],
+    addons:[
+      {label:'name used', price:50},
+      {label:'3Dio ear mic', price:25},
+      {label:'exclusive rights', price:500},
+      {label:'rush delivery', price:300},
+      {label:'extra minute block (+5 min)', price:75}
+    ]
+  },
+  alacarte: {
+    label:'cock rates',
+    tiers:[
+      {key:'audio', label:'audio', price:50},
+      {key:'topless', label:'topless', price:75},
+      {key:'nude', label:'nude', price:100},
+      {key:'nudeplay', label:'nude + pussy play', price:175},
+      {key:'nudetoy', label:'nude + toy & orgasm', price:225}
+    ],
+    addons:[
+      {label:'name used', price:25},
+      {label:'asmr whispers', price:50},
+      {label:'edging guidance', price:75}
+    ]
+  },
+  audio: {
+    label:'audio',
+    lengths:[
+      {key:'1-3', label:'1\u20133 min', soft:50, hard:null},
+      {key:'4-10', label:'4\u201310 min', soft:80, hard:90},
+      {key:'10-15', label:'10\u201315 min', soft:100, hard:150}
+    ],
+    addons:[
+      {label:'name used', price:10},
+      {label:'binaural/whisper layering', price:40},
+      {label:'3Dio binaural sound', price:25},
+      {label:'ear licking', price:50},
+      {label:'rush delivery', price:50}
+    ]
+  }
+};
+
+var state = { cat:null, length:null, style:null, tier:null, addons:{} };
+
+var tabs = document.querySelectorAll('#cat-tabs .tab');
+var subOptionsSection = document.getElementById('sub-options-section');
+var subOptions = document.getElementById('sub-options');
+var addonSection = document.getElementById('addon-section');
+var addonList = document.getElementById('addon-list');
+var conceptSection = document.getElementById('concept-section');
+var deliverySection = document.getElementById('delivery-section');
+var totalSection = document.getElementById('total-section');
+var submitSection = document.getElementById('submit-section');
+var totalOut = document.getElementById('total-out');
+var naNote = document.getElementById('na-note');
+var dueReadout = document.getElementById('due-readout');
+var rushCheckbox = document.getElementById('rush');
+
+function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+
+function currentLabel(){
+  if(!state.cat) return null;
+  var d = DATA[state.cat];
+  if(state.cat === 'alacarte'){
+    if(!state.tier) return null;
+    var t = d.tiers.find(function(x){ return x.key===state.tier; });
+    return t ? d.label + ' \u2014 ' + t.label : null;
+  }
+  if(!state.style || !state.length) return null;
+  var l = d.lengths.find(function(x){ return x.key===state.length; });
+  if(!l) return null;
+  var price = state.style==='soft' ? l.soft : l.hard;
+  if(price==null) return null;
+  return d.label + ' (' + (state.style==='soft'?'softcore':'hardcore') + ') \u2014 ' + l.label;
+}
+
+function calc(){
+  var d = DATA[state.cat];
+  var total = 0;
+  naNote.style.display = 'none';
+  var base = 0;
+  if(d){
+    if(state.cat === 'alacarte' && state.tier){
+      var t = d.tiers.find(function(x){ return x.key===state.tier; });
+      if(t) base = t.price;
+    } else if(state.cat !== 'alacarte' && state.style && state.length){
+      var l = d.lengths.find(function(x){ return x.key===state.length; });
+      if(l){
+        var p = state.style==='soft' ? l.soft : l.hard;
+        if(p==null){ naNote.style.display='block'; }
+        else base = p;
+      }
+    }
+    total += base;
+    d.addons.forEach(function(a, i){
+      if(state.addons[i]) total += a.price;
+    });
+  }
+  totalOut.textContent = fmt(total);
+  updateSectionVisibility(base > 0 || (d && d.addons.some(function(a,i){return state.addons[i];})));
+  updateDueDate();
+}
+
+function updateSectionVisibility(hasSelection){
+  var show = !!state.cat;
+  subOptionsSection.style.display = show ? 'block' : 'none';
+  addonSection.style.display = show ? 'block' : 'none';
+  var hasBase = currentLabel() !== null;
+  conceptSection.style.display = hasBase ? 'block' : 'none';
+  deliverySection.style.display = hasBase ? 'block' : 'none';
+  totalSection.style.display = hasBase ? 'block' : 'none';
+  submitSection.style.display = hasBase ? 'block' : 'none';
+}
+
+function updateDueDate(){
+  var standardDays = 21;
+  var now = new Date();
+  var due = new Date(now);
+  if(rushCheckbox.checked){
+    dueReadout.textContent = "Rush requested \u2014 I'll confirm the fastest turnaround I can offer once I see your order.";
+  } else {
+    due.setDate(due.getDate() + standardDays);
+    var opts = { month: 'long', day: 'numeric', year: 'numeric' };
+    dueReadout.textContent = "Standard delivery: on or before " + due.toLocaleDateString('en-US', opts) + " (within 21 days).";
+  }
+}
+
+function setActiveTab(cat){
+  tabs.forEach(function(b){
+    var active = b.dataset.cat === cat;
+    b.classList.toggle('active', active);
+  });
+}
+
+function pillButton(text, active, disabled, onClick){
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pill' + (active ? ' active' : '');
+  b.textContent = text;
+  if(disabled) b.disabled = true;
+  b.onclick = onClick;
+  return b;
+}
+
+function renderSub(){
+  subOptions.innerHTML = '';
+  var d = DATA[state.cat];
+  if(!d) return;
+
+  if(state.cat === 'alacarte'){
+    var label = document.createElement('p');
+    label.className = 'section-label';
+    label.textContent = 'Pick a tier';
+    subOptions.appendChild(label);
+    var grid = document.createElement('div');
+    grid.className = 'pill-grid';
+    d.tiers.forEach(function(t){
+      grid.appendChild(pillButton(t.label + ' \u2014 ' + fmt(t.price), state.tier===t.key, false, function(){
+        state.tier = t.key;
+        renderSub(); calc();
+      }));
+    });
+    subOptions.appendChild(grid);
+    return;
+  }
+
+  var label2 = document.createElement('p');
+  label2.className = 'section-label';
+  label2.textContent = 'Style';
+  subOptions.appendChild(label2);
+  var styleGrid = document.createElement('div');
+  styleGrid.className = 'pill-grid';
+  ['soft','hard'].forEach(function(s){
+    styleGrid.appendChild(pillButton(s==='soft' ? 'softcore' : 'hardcore', state.style===s, false, function(){
+      state.style = s; state.length = null; renderSub(); calc();
+    }));
+  });
+  subOptions.appendChild(styleGrid);
+
+  if(state.style){
+    var label3 = document.createElement('p');
+    label3.className = 'section-label';
+    label3.textContent = 'Length';
+    subOptions.appendChild(label3);
+    var lenGrid = document.createElement('div');
+    lenGrid.className = 'pill-grid';
+    d.lengths.forEach(function(l){
+      var price = state.style==='soft' ? l.soft : l.hard;
+      var txt = l.label + ' \u2014 ' + (price==null ? 'n/a' : fmt(price));
+      lenGrid.appendChild(pillButton(txt, state.length===l.key, price==null, function(){
+        state.length = l.key; renderSub(); calc();
+      }));
+    });
+    subOptions.appendChild(lenGrid);
+  }
+}
+
+function renderAddons(){
+  addonList.innerHTML = '';
+  var d = DATA[state.cat];
+  if(!d) return;
+  d.addons.forEach(function(a, i){
+    var row = document.createElement('label');
+    row.className = 'addon-row';
+    var left = document.createElement('span');
+    left.className = 'left';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.onchange = function(){ state.addons[i] = cb.checked; calc(); };
+    var span = document.createElement('span');
+    span.textContent = a.label;
+    left.appendChild(cb); left.appendChild(span);
+    var right = document.createElement('span');
+    right.className = 'addon-price';
+    right.textContent = '+' + fmt(a.price);
+    row.appendChild(left); row.appendChild(right);
+    addonList.appendChild(row);
+  });
+}
+
+tabs.forEach(function(b){
+  b.onclick = function(){
+    var cat = b.dataset.cat;
+    state = { cat: cat, length:null, style:null, tier:null, addons:{} };
+    setActiveTab(cat);
+    renderSub();
+    renderAddons();
+    calc();
+  };
+});
+
+rushCheckbox.addEventListener('change', updateDueDate);
+
+document.getElementById('order-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var btn = document.getElementById('submit-btn');
+  var statusMsg = document.getElementById('status-msg');
+  statusMsg.style.display = 'none';
+  statusMsg.className = 'status-msg';
+
+  var label = currentLabel();
+  if(!label){
+    statusMsg.textContent = 'Please finish selecting your content type and options first.';
+    statusMsg.className = 'status-msg error';
+    statusMsg.style.display = 'block';
+    return;
+  }
+
+  var email = document.getElementById('email').value.trim();
+  var patreonName = document.getElementById('patreon-name').value.trim();
+  var platform = document.getElementById('platform').value;
+  if(!email || !patreonName || !platform){
+    statusMsg.textContent = 'Please let me know where you found me, plus your fansite username and email, so the order can be delivered.';
+    statusMsg.className = 'status-msg error';
+    statusMsg.style.display = 'block';
+    return;
+  }
+
+  var d = DATA[state.cat];
+  var addonNames = [];
+  d.addons.forEach(function(a,i){ if(state.addons[i]) addonNames.push(a.label + ' (+' + fmt(a.price) + ')'); });
+
+  var payload = {
+    category: d.label,
+    selection: label,
+    addons: addonNames,
+    concept: document.getElementById('concept').value.trim(),
+    specifics: document.getElementById('specifics').value.trim(),
+    platform: platform,
+    patreonName: patreonName,
+    email: email,
+    rush: rushCheckbox.checked,
+    estimatedTotal: totalOut.textContent,
+    submittedAt: new Date().toISOString()
+  };
+
+
+  btn.disabled = true;
+  btn.textContent = 'Sending\u2026';
+
+  fetch(RELAY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    if(!res.ok) throw new Error('Request failed');
+    btn.textContent = 'Request sent \u2713';
+    statusMsg.textContent = "Got it \u2014 I'll follow up by email with a confirmed quote and timeline.";
+    statusMsg.className = 'status-msg success';
+    statusMsg.style.display = 'block';
+  }).catch(function(){
+    btn.disabled = false;
+    btn.textContent = 'Send my request';
+    statusMsg.textContent = 'Something went wrong sending your request. Please try again, or message directly.';
+    statusMsg.className = 'status-msg error';
+    statusMsg.style.display = 'block';
+  });
+});
+</script>
+</body>
+</html>
